@@ -10,6 +10,7 @@ const LEFT = [
 const RIGHT = [
   { href: "/admin/leads/", label: "Leads", short: "Leads" },
   { href: "/admin/agents/", label: "Agents", short: "Agents" },
+  { href: "/admin/jarvis/", label: "JARVIS", short: "JARVIS" },
 ];
 
 /** Header navigation, split either side of the centre mark. */
