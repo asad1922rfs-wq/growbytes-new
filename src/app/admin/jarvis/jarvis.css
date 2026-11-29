@@ -1,0 +1,305 @@
+/* JARVIS HUD: the HQ palette (ink, orange, paper) turned into a heads-up display. */
+.jv {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 1rem;
+  min-height: 100dvh;
+  padding: 1rem 1rem 1.25rem;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 42%, rgb(246 97 53 / 0.1), transparent 70%),
+    #060706;
+  color: var(--hq-text);
+}
+@media (min-width: 1024px) {
+  .jv { height: 100dvh; overflow: hidden; padding: 1.25rem 2rem 1.5rem; }
+}
+
+.jv-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgb(246 97 53 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(246 97 53 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 25%, transparent 75%);
+  pointer-events: none;
+}
+
+/* A bright line sweeps down the screen when JARVIS wakes */
+.jv-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  z-index: 5;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #f66135 30%, #ffd2bd 50%, #f66135 70%, transparent);
+  box-shadow: 0 0 24px #f66135;
+  pointer-events: none;
+}
+.jv-awake .jv-scan { animation: jv-scan 1.3s ease-out 1; }
+@keyframes jv-scan {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(100dvh); opacity: 0; }
+}
+
+.jv-label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--hq-dim);
+}
+.jv-brand {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  color: #fff;
+  text-shadow: 0 0 18px rgb(246 97 53 / 0.6);
+}
+.jv-clock { font-size: 1.125rem; letter-spacing: 0.08em; color: #fff; }
+
+.jv-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .jv-top { grid-template-columns: 1fr auto 1fr; }
+}
+
+.jv-status {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid rgb(246 97 53 / 0.35);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgb(246 97 53 / 0.06);
+}
+.jv-status-dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--hq-dim); }
+.jv[data-mode="standby"] .jv-status-dot { background: #ffb38f; }
+.jv[data-mode="listening"] .jv-status-dot,
+.jv[data-mode="speaking"] .jv-status-dot { background: #f66135; box-shadow: 0 0 10px #f66135; animation: jv-blink 1s ease-in-out infinite; }
+.jv[data-mode="thinking"] .jv-status-dot { background: #fff; animation: jv-blink 0.5s ease-in-out infinite; }
+@keyframes jv-blink { 50% { opacity: 0.3; } }
+
+.jv-badge {
+  border: 1px solid var(--hq-line);
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  color: var(--hq-muted);
+}
+.jv-badge-on { border-color: rgb(239 233 223 / 0.35); color: #efe9df; }
+.jv-badge-warn { border-color: rgb(255 179 143 / 0.5); color: #ffb38f; }
+
+.jv-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
+}
+/* Long, truncated lines must not widen the columns past the screen */
+.jv-main > *, .jv-top > * { min-width: 0; }
+@media (min-width: 1024px) {
+  .jv-main { grid-template-columns: minmax(16rem, 22rem) 1fr minmax(16rem, 22rem); }
+}
+.jv-side { display: flex; flex-direction: column; gap: 1rem; min-height: 0; }
+@media (min-width: 1024px) {
+  /* On short screens the side columns scroll inside their row instead of running under the controls */
+  .jv-side { overflow-y: auto; scrollbar-width: none; }
+  .jv-side::-webkit-scrollbar { display: none; }
+  .jv-side > .jv-panel { flex-shrink: 0; }
+  .jv-side > .jv-grow { flex-shrink: 1; min-height: 8rem; }
+}
+.jv-grow { flex: 1; min-height: 0; overflow: hidden; }
+
+/* Panels sit dim while JARVIS sleeps and power up, one by one, when it wakes */
+.jv-panel {
+  border-radius: 0.875rem;
+  padding: 1rem 1.125rem;
+  opacity: 0.4;
+  transform: translateY(6px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition-delay: var(--d, 0ms);
+}
+.jv-awake .jv-panel { opacity: 1; transform: none; }
+
+.jv-stat {
+  border: 1px solid var(--hq-line);
+  border-radius: 0.625rem;
+  padding: 0.75rem;
+  background: rgb(255 255 255 / 0.02);
+}
+.jv-bar {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  overflow: hidden;
+}
+.jv-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b93a1b, #f66135 60%, #ffb38f);
+  transition: width 0.8s ease;
+}
+.jv-feed { overflow: hidden; }
+
+.jv-center {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+@media (min-width: 1024px) {
+  .jv-center { order: 0; }
+}
+
+.jv-core {
+  position: relative;
+  width: min(100%, 30rem);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.6s ease, filter 0.6s ease;
+  filter: saturate(0.6) brightness(0.75);
+  transform: scale(0.94);
+}
+@media (min-width: 1024px) {
+  .jv-core { width: min(100%, 58dvh, 34rem); }
+}
+.jv-awake .jv-core { filter: none; transform: none; }
+.jv[data-mode="off"] .jv-core { filter: saturate(0.4) brightness(0.6); }
+.jv-rings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.jv-pulse {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: jv-pulse 1.6s ease-out infinite;
+}
+@keyframes jv-pulse {
+  0% { transform: scale(0.92); opacity: 0.8; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+
+.jv-core-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.jv-core-mode {
+  font-size: clamp(1.25rem, 2.6vw, 2rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.jv-core-sub { margin-top: 0.4rem; font-size: 0.875rem; color: #ffb38f; }
+
+.jv-heard {
+  min-height: 1.75rem;
+  max-width: 40rem;
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 1.125rem;
+  color: #fff;
+}
+
+.jv-bottom { width: min(100%, 52rem); justify-self: center; }
+.jv-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 9rem;
+  margin-bottom: 0.75rem;
+  overflow-y: auto;
+}
+.jv-transcript li { padding: 0.5rem 0.75rem; border-radius: 0.625rem; }
+.jv-transcript p { font-size: 0.9375rem; line-height: 1.5; }
+.jv-you { align-self: flex-end; max-width: 85%; background: rgb(255 255 255 / 0.05); text-align: right; }
+.jv-jarvis { align-self: flex-start; max-width: 92%; border-left: 2px solid #f66135; border-radius: 0 0.625rem 0.625rem 0 !important; background: rgb(246 97 53 / 0.07); }
+.jv-jarvis p { color: #fff; }
+
+.jv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--hq-line);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  color: var(--hq-muted);
+}
+.jv-chip-link { color: #ffb38f; border-color: rgb(255 179 143 / 0.4); }
+.jv-chip-link:hover { color: #fff; }
+
+.jv-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 1.125rem;
+}
+.jv-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: var(--hq-muted);
+  background: rgb(255 255 255 / 0.05);
+  transition: background 0.2s, color 0.2s;
+}
+.jv-icon-btn:hover { color: #fff; background: rgb(255 255 255 / 0.1); }
+.jv-icon-on { color: #fff; background: #d2461f; box-shadow: 0 0 16px rgb(246 97 53 / 0.6); }
+.jv-icon-on:hover { background: #c2401b; }
+.jv-lang { display: flex; flex-shrink: 0; border-radius: 999px; background: rgb(255 255 255 / 0.05); padding: 0.2rem; }
+.jv-lang button { border-radius: 999px; padding: 0.35rem 0.6rem; font-size: 0.8125rem; color: var(--hq-dim); }
+.jv-lang button[aria-pressed="true"] { background: rgb(255 255 255 / 0.12); color: #fff; }
+.jv-input {
+  min-width: 0;
+  flex: 1;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  background: transparent;
+  color: #fff;
+  font-size: 1rem;
+  outline: none;
+}
+.hq .jv-input:focus-visible { outline: none; }
+.jv-input::placeholder { color: var(--hq-dim); }
+.jv-send {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #d2461f;
+  color: #fff;
+}
+.jv-send:disabled { background: rgb(255 255 255 / 0.08); color: var(--hq-dim); }
+@media (max-width: 480px) {
+  .jv-lang { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-awake .jv-scan, .jv-pulse, .jv-status-dot { animation: none !important; }
+  .jv-panel, .jv-core, .jv-bar > span { transition: none; }
+}

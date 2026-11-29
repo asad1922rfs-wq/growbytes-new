@@ -56,6 +56,12 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // JARVIS listens for "Hey Jarvis": the owner-only dashboard may use this site's microphone.
+      // Listed last so it overrides the rule above for these paths.
+      {
+        source: "/admin/:path*",
+        headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" }],
+      },
     ];
   },
 };

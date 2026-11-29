@@ -23,7 +23,7 @@ export function AiCore({ pending, lines }: { pending: number; lines: string[] })
 
 type P = { a: number; r: number; v: number; life: number; max: number; size: number; hue: number; phase: number; speed: number };
 
-function Corona({ active }: { active: boolean }) {
+export function Corona({ active }: { active: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

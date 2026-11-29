@@ -21,6 +21,7 @@
     "agent": "node --env-file-if-exists=.env.local scripts/agent.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@neondatabase/serverless": "^1.2.0",
